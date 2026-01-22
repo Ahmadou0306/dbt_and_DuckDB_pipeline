@@ -1,0 +1,8 @@
+trajet_new_york_taxi: # meme nom que dans dbt_projet.yml
+  target: dev # definissons l'environnement par défaut utilisé par dbt
+
+  outputs:
+    dev: 
+      type: duckdb # type de la base de données. Choix possible (bigquery, postgres, mysql, redshift, snowflake, ...)
+      path: outputs/transformed_data.db # Il s'agit de ce fichier qui va accueillir les données tranformé.
+      schema: main # Shema utilisé dans la base de données

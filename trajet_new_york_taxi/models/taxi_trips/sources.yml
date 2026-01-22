@@ -1,0 +1,30 @@
+version: 1 # indique la version du format yaml utilisé pour la configuration
+
+sources:
+  - name: tlc_taxi_trips # nom de la source de données - correspond au fournisseur de données
+    meta:
+      external_location: >
+        (FROM read_parquet(
+          list_transform(
+            range(1, 13),
+            m -> 'https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-' || lpad(m::text, 2, '0') || '.parquet'
+          )
+        ))
+      formatter: oldstyle
+    tables:
+      - name: raw_yellow_trip_data # nom de la table
+
+
+#sources:
+#  - name: tlc_taxi_trips # nom de la source de données - correspond au fournisseur de données
+#    meta:
+#      external_location: >
+#        (FROM read_parquet(
+#          list_transform(
+#            range(1, 13),
+#            m -> 'data/yellow_tripdata_2024-' || lpad(m::text, 2, '0') || '.parquet'
+#          )
+#        ))
+#      formatter: oldstyle
+#    tables:
+#      - name: raw_yellow_trip_data # nom de la table

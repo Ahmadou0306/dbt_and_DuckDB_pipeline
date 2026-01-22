@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: transform
+    description: "Données transformées des trajets de taxis jaunes à New York pour janvier 2024"
+    config:
+      materialized: table
+    columns:    
+      - name: tpep_pickup_datetime
+        description: "Date et heure de départ du compteur"
+        tests:
+          - not_null
+      
+      - name: tpep_dropoff_datetime
+        description: "Date et heure d'arrêt du compteur"
+        tests:
+          - not_null
+      
+      - name: passenger_count
+        description: "Nombre de passagers dans le véhicule (saisi par le chauffeur)"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 10
+      
+      - name: trip_distance
+        description: "Distance du trajet en miles rapportée par le taximètre"
+        tests:
+          - not_null
+
+      - name: store_and_fwd_flag
+        description: "Indicateur si le trajet a été stocké en mémoire avant envoi au serveur (Y=store and forward, N=not a store and forward trip)"
+        tests:
+          - accepted_values:
+              values: ['N','Y']
+      
+      - name: PULocationID
+        description: "Zone TLC de départ (TLC Taxi Zone)"
+      
+      - name: DOLocationID
+        description: "Zone TLC d'arrivée (TLC Taxi Zone)"
+      
+      - name: payment_method
+        description: "mode de paiement (Credit card, Cash)"
+        tests:
+          - accepted_values:
+              values: ["Cash","Credit card"]
+      
+      - name: fare_amount
+        description: "Montant du tarif calculé par le taximètre en dollars"
+        tests:
+          - not_null
+      
+      - name: extra
+        description: "Frais supplémentaires divers (heures de pointe, nuit, etc.)"
+      
+      - name: mta_tax
+        description: "Taxe MTA de 0.50$ déclenchée automatiquement selon le taximètre"
+      
+      - name: tip_amount
+        description: "Montant du pourboire - rempli automatiquement pour les paiements par carte. Les pourboires en espèces ne sont pas inclus"
+      
+      - name: tolls_amount
+        description: "Montant total des péages payés pendant le trajet"
+      
+      - name: improvement_surcharge
+        description: "Surtaxe d'amélioration de 0.30$ évaluée au départ"
+      
+      - name: total_amount
+        description: "Montant total facturé aux passagers (n'inclut pas les pourboires en espèces)"
+        tests:
+          - not_null
+      
+      - name: congestion_surcharge
+        description: "Surtaxe de congestion de 2.50$ pour les trajets en taxi jaune"
+      
+      - name: Airport_fee
+        description: "Frais d'aéroport de 1.25$ pour les départs ou arrivées à l'aéroport LaGuardia ou JFK"
